@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+.build/
+*.app
+*.dSYM/
+*.log
+.venv/
+.env

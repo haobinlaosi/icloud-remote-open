@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iCloud Remote Open</title>
+<style>
+:root { color-scheme:light dark; font:14px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --accent:light-dark(#095aaf,#8cc5ff); --line:light-dark(#dce3ee,#394452);
+  --tint:light-dark(#edf5ff,#182f48); }
+* { box-sizing:border-box }
+body { margin:0; padding:14px; overflow-wrap:anywhere }
+header { display:flex; align-items:center; gap:10px; margin-bottom:4px }
+svg { width:26px; color:var(--accent); flex-shrink:0 }
+h1 { font-size:17px; margin:0; letter-spacing:-.3px }
+section { padding:14px 0; border-bottom:1px solid var(--line) }
+strong { font-size:15px; white-space:pre-wrap }
+small { display:block; opacity:.75; margin-bottom:3px; white-space:pre-wrap }
+nav { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px }
+button,input { font:inherit; border:1px solid var(--line); border-radius:8px; padding:7px 10px; background:transparent; color:inherit }
+button { font-size:12px; font-weight:550; cursor:pointer }
+.remote { color:var(--accent); background:var(--tint); border-color:transparent }
+button:hover { border-color:var(--accent) }
+button:focus-visible,input:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+p { margin:10px 0 0; font-size:12px; opacity:.83 }
+input { margin-top:8px; width:100%; font-family:monospace }
+</style>
+<header><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H7a6 6 0 0 1 0-12 9 9 0 0 1 17-1 6.5 6.5 0 0 1 1 13h-3M16 23V10m-5 5 5-5 5 5"/></svg><h1>iCloud Drive</h1></header>
+<main></main>
+<p role="status">Waiting for items…</p>
+<input hidden readonly aria-label="Copy this remote request">
+<script>
+"use strict";
+const main = document.querySelector("main"), statusLine = document.querySelector("p");
+const manual = document.querySelector("input"), pending = new Map();
+let sequence = 0;
+function post(fields) { parent.postMessage({jsonrpc:"2.0", ...fields}, "*"); }
+function request(method, params) {
+  return new Promise((resolve, reject) => {
+    const id = ++sequence;
+    const timer = setTimeout(() => { pending.delete(id); reject(); }, 18000);
+    pending.set(id, message => {
+      clearTimeout(timer);
+      if (message.error || message.result?.isError) reject();
+      else resolve(message.result);
+    });
+    post({id, method, params});
+  });
+}
+function note(text) {
+  manual.hidden = true;
+  manual.value = "";
+  statusLine.textContent = text;
+}
+async function copyToken(token) {
+  try {
+    await navigator.clipboard.writeText(token);
+    note("Copied. The receiving Mac will check the request.");
+  } catch {
+    note("Clipboard blocked. Press ⌘C to copy the selected request.");
+    manual.value = token;
+    manual.hidden = false;
+    manual.focus();
+    manual.select();
+  }
+}
+async function local(handle, mode) {
+  note("Sending to this Mac…");
+  try {
+    await request("tools/call", {name:"open_local_path", arguments:{handle, mode}});
+    note("Sent to this Mac.");
+  } catch { note("Local action failed. Check permissions or refresh the card."); }
+}
+function render(data) {
+  main.replaceChildren();
+  if (!Array.isArray(data?.items)) { note("No eligible items."); return; }
+  document.querySelector("h1").textContent = data.title;
+  for (const item of data.items) {
+    const row = document.createElement("section"), nav = document.createElement("nav");
+    const label = document.createElement("strong"), context = document.createElement("small");
+    const parts = item.path.split("/");
+    label.textContent = parts.pop();
+    context.textContent = [item.kind === "file" ? "File" : "Folder", ...parts].join(" / ");
+    function add(text, action, remote = false) {
+      const b = document.createElement("button");
+      b.textContent = text;
+      if (remote) b.className = "remote";
+      b.onclick = action;
+      nav.append(b);
+    }
+    add("Open Locally", () => local(item.handle, "open"));
+    if (item.kind === "file") add("Reveal Locally", () => local(item.handle, "reveal"));
+    add("Remote Open", () => copyToken(item.openToken), true);
+    if (item.kind === "file") add("Remote Reveal", () => copyToken(item.revealToken), true);
+    row.append(context, label, nav);
+    main.append(row);
+  }
+  note("Local actions run on the sender. Remote actions copy a request.");
+}
+window.addEventListener("message", event => {
+  const m = event.data;
+  if (event.source !== parent || !m || m.jsonrpc !== "2.0") return;
+  if (!m.method && pending.has(m.id)) {
+    pending.get(m.id)(m);
+    pending.delete(m.id);
+  } else if (m.method === "ui/notifications/tool-result") render(m.params?.structuredContent);
+  else if (m.method === "ping" || m.method === "ui/resource-teardown") post({id:m.id, result:{}});
+});
+request("ui/initialize", {protocolVersion:"2026-01-26", appInfo:{name:"icloud-remote-open",version:"1.0.0"},appCapabilities:{}})
+  .then(() => {
+    post({method:"ui/notifications/initialized",params:{}});
+    new ResizeObserver(() => post({method:"ui/notifications/size-changed",
+      params:{height:document.body.offsetHeight}})).observe(document.body);
+  }).catch(() => note("MCP Apps unavailable. Copy a request from the text result."));
+</script>
+</html>
