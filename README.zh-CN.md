@@ -1,8 +1,8 @@
-# iCloud Remote Open
+# MCP File Card
 
 [English](README.md) · [剪贴板协议](docs/PROTOCOL.md) · [macOS 权限技术说明](docs/MACOS_TCC_NOTES.md)
 
-在运行 AI Agent 的 Mac 上点一下文件，在手边的 Mac 上阅读、编辑或用访达定位。
+一键在本地直接打开或访达定位 AI 生成的文件，也支持在另一台 Mac 上通过 iCloud 云盘与通用剪贴板无缝远程打开或定位。
 
 **发送端**运行 Python MCP 服务，**接收端**运行原生 Swift 后台应用。iCloud 云盘同步文件，通用剪贴板传递带动作前缀的相对路径。无需第三方库、监听端口或另建中转服务。
 

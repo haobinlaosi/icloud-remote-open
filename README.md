@@ -1,8 +1,8 @@
-# iCloud Remote Open
+# MCP File Card
 
 [简体中文](README.zh-CN.md) · [Clipboard protocol](docs/PROTOCOL.md) · [macOS permissions](docs/MACOS_TCC_NOTES.md)
 
-Click a file on the Mac running your agent. Read it on the Mac in front of you.
+Open or reveal AI-generated files locally in one click — or open & reveal them seamlessly on another Mac via iCloud Drive and Universal Clipboard.
 
 The **sender** runs a small Python MCP server. The **receiver** runs a native Swift menu-less background app. iCloud Drive syncs the files. Universal Clipboard carries a short relative path. No third-party libraries, listening port or separate relay service are required.
 
