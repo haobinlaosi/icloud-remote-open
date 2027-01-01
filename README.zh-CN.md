@@ -60,7 +60,7 @@ printf '%s' 'ICLOUD_REVEAL_V1:Reports/Example.pdf' | pbcopy
   "mcpServers": {
     "icloud-remote-open": {
       "command": "/usr/bin/python3",
-      "args": ["-I", "-B", "/absolute/path/to/icloud-remote-open/mcp-server/server.py"]
+      "args": ["-I", "-B", "/absolute/path/to/mcp-file-card/mcp-server/server.py"]
     }
   }
 }
@@ -73,7 +73,7 @@ printf '%s' 'ICLOUD_REVEAL_V1:Reports/Example.pdf' | pbcopy
 ```toml
 [mcp_servers.icloud-remote-open]
 command = "/usr/bin/python3"
-args = ["-I", "-B", "/absolute/path/to/icloud-remote-open/mcp-server/server.py"]
+args = ["-I", "-B", "/absolute/path/to/mcp-file-card/mcp-server/server.py"]
 ```
 
 ### 可选配置
