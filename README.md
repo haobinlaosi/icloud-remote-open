@@ -60,7 +60,7 @@ Use the same JSON in [Antigravity's MCP configuration](https://antigravity.googl
   "mcpServers": {
     "icloud-remote-open": {
       "command": "/usr/bin/python3",
-      "args": ["-I", "-B", "/absolute/path/to/icloud-remote-open/mcp-server/server.py"]
+      "args": ["-I", "-B", "/absolute/path/to/mcp-file-card/mcp-server/server.py"]
     }
   }
 }
@@ -73,7 +73,7 @@ Add this table to [Codex MCP settings](https://developers.openai.com/codex/mcp/)
 ```toml
 [mcp_servers.icloud-remote-open]
 command = "/usr/bin/python3"
-args = ["-I", "-B", "/absolute/path/to/icloud-remote-open/mcp-server/server.py"]
+args = ["-I", "-B", "/absolute/path/to/mcp-file-card/mcp-server/server.py"]
 ```
 
 ### Optional settings
